@@ -96,6 +96,19 @@ body.gyro #pano .cmp{bottom:max(18px,env(safe-area-inset-bottom))}
 #arUI .arS{right:auto;left:16px}
 body.stereo #pano .vr{opacity:.55}body.stereo #pano .vr:hover{opacity:1}
 body.stereo #view::before{content:'';position:absolute;z-index:4;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#111;pointer-events:none}
+#walkB{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;min-height:44px;border-radius:999px;border:1px solid rgba(43,48,51,.14);background:rgba(255,255,255,.95);color:#22272a;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(40,36,30,.12)}
+#walkB b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2b3033;color:#fff;font-size:10px;letter-spacing:.02em}
+#walkB:hover{background:#f3f1ee}
+@media(hover:none),(pointer:coarse){#walkB{display:none}}
+#walkUI{position:absolute;inset:0;z-index:5;pointer-events:none}
+#walkUI[hidden]{display:none}
+#walkUI .wh{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:rgba(43,48,51,.84);color:#fff;padding:10px 16px;border-radius:14px;font:500 13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#walkUI .wh kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 1px;border-radius:5px;background:rgba(255,255,255,.18);font:600 12px/18px system-ui,sans-serif;text-align:center}
+#walkUI .wx{pointer-events:auto;position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(43,48,51,.14);background:#fff;color:#22272a;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(40,36,30,.16)}
+#walkUI .cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(43,48,51,.6);opacity:0;transition:opacity .2s}
+body.lock #walkUI .cross{opacity:.9}
+body.walk #go360,body.walk #walkB,body.walk #qrB,body.walk #hs,body.walk #lbs,body.walk #pane{display:none!important}
+body.walk canvas{cursor:grab}body.lock canvas{cursor:none}
 #qrB{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(43,48,51,.14);background:rgba(255,255,255,.95);color:#22272a;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(40,36,30,.12)}
 @media(pointer:coarse){#qrB{display:none}}
 body.det #qrB,body.pano #qrB{display:none}
@@ -125,7 +138,7 @@ body.det #qrB,body.pano #qrB{display:none}
 </style>
 </head>
 <body>
-<div id="view"><div id="ld" role="status"><i></i><span>Cargando la obra…</span></div><nav id="tabs" role="tablist" aria-label="Disciplinas"><button type="button" data-k="pro" aria-selected="true">Proceso</button><button type="button" data-k="est" aria-selected="false">Estructural</button><button type="button" data-k="arq" aria-selected="false">Arquitectónico</button><button type="button" data-k="ins" aria-selected="false">Instalaciones</button></nav><div id="lbs"></div><div id="hs"></div><button type="button" id="go360" aria-label="Abrir vista 360° del render"><b>360°</b>Ver render</button><div id="pano" hidden><div class="bar solo"><button type="button" class="pv" aria-label="Vista anterior">‹</button><div><small id="pnN">Vista 360°</small><strong id="pnT"></strong></div><button type="button" class="nx" aria-label="Vista siguiente">›</button></div><button type="button" class="x" aria-label="Cerrar vista 360°">×</button><button type="button" class="cmp" id="pnC" hidden>Ver render</button><div class="hint" id="pnH"></div><button type="button" class="vr" id="pnV" hidden><b>VR</b>Modo VR</button><button type="button" class="vr st" id="pnS" hidden>Visor</button></div><button type="button" id="qrB" aria-label="Abrir en el celular con código QR">Ver en celular</button><div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><button type="button" class="dx" aria-label="Cerrar">×</button><h2 id="dlgT"></h2><div id="dlgB"></div></div></div><aside id="pane" hidden></aside><div class="cap"><span id="capT">Excavación</span><div class="ticks" id="ticks"></div></div></div>
+<div id="view"><div id="ld" role="status"><i></i><span>Cargando la obra…</span></div><nav id="tabs" role="tablist" aria-label="Disciplinas"><button type="button" data-k="pro" aria-selected="true">Proceso</button><button type="button" data-k="est" aria-selected="false">Estructural</button><button type="button" data-k="arq" aria-selected="false">Arquitectónico</button><button type="button" data-k="ins" aria-selected="false">Instalaciones</button></nav><div id="lbs"></div><div id="hs"></div><button type="button" id="walkB" aria-label="Recorrer la etapa de uso caminando con el teclado"><b>WASD</b>Caminar</button><div id="walkUI" hidden><span class="cross"></span><button type="button" class="wx">Salir del recorrido</button><div class="wh"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para caminar · <kbd>Shift</kbd> correr<br>Haz clic en la escena y mueve el mouse para girar la vista · <kbd>Esc</kbd> para soltar el mouse</div></div><button type="button" id="go360" aria-label="Abrir vista 360° del render"><b>360°</b>Ver render</button><div id="pano" hidden><div class="bar solo"><button type="button" class="pv" aria-label="Vista anterior">‹</button><div><small id="pnN">Vista 360°</small><strong id="pnT"></strong></div><button type="button" class="nx" aria-label="Vista siguiente">›</button></div><button type="button" class="x" aria-label="Cerrar vista 360°">×</button><button type="button" class="cmp" id="pnC" hidden>Ver render</button><div class="hint" id="pnH"></div><button type="button" class="vr" id="pnV" hidden><b>VR</b>Modo VR</button><button type="button" class="vr st" id="pnS" hidden>Visor</button></div><button type="button" id="qrB" aria-label="Abrir en el celular con código QR">Ver en celular</button><div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><button type="button" class="dx" aria-label="Cerrar">×</button><h2 id="dlgT"></h2><div id="dlgB"></div></div></div><aside id="pane" hidden></aside><div class="cap"><span id="capT">Excavación</span><div class="ticks" id="ticks"></div></div></div>
 <div id="arUI" hidden><p id="arH">Apunta al piso y mueve el celular despacio…</p><button type="button" id="arX">Salir</button><button type="button" id="arS" class="arS">Ver simulación</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -147,7 +160,7 @@ R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;R.shad
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.74;
 view.prepend(R.domElement);
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(42,1,.1,800);
+const cam=new THREE.PerspectiveCamera(42,1,.1,800);let WALK=null;
 const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches;ctl.autoRotateSpeed=.6;ctl.maxPolarAngle=1.48;ctl.minDistance=3;ctl.maxDistance=42;ctl.enablePan=false;
 cam.position.set(4.6,4.5,12.8);ctl.target.set(-1.2,0,-3.2);ctl.update();
 const rsz=()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?58:42;cam.updateProjectionMatrix()};
@@ -757,7 +770,7 @@ function setCut(on){R.clippingPlanes=on?[cutP]:[];cutM.forEach(m=>{m.side=on?THR
 const HOME={c:[4.6,4.5,12.8],o:[-1.2,0,-3.2]};let MODE=null,FLY=null,OFF=0;
 const tabs=document.getElementById('tabs'),pane=document.getElementById('pane'),lbs=document.getElementById('lbs');
 function fly(c,o){FLY={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...c),t1:new THREE.Vector3(...o),k:0}}
-function select(dk,si){document.body.classList.toggle('det',!!dk);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===(dk||'pro')));
+function select(dk,si){if(WALK)stopWalk(false);document.body.classList.toggle('det',!!dk);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===(dk||'pro')));
  if(!dk){MODE=null;pane.hidden=true;lbs.innerHTML='';ghost([]);setCut(false);O.dims.visible=false;ctl.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches;fly(HOME.c,HOME.o);return}
  const D=DISC[dk],all=D.g.flatMap(g=>g[1]),S=all[si||0];MODE=S;ctl.autoRotate=false;tl=Math.max(0,S.t-2.5);ghost(S.gh?S.gh():[],S.hl?S.hl():[]);setCut(!!S.cut);O.dims.visible=!!S.dims;fly(MX(S.c),MX(S.o));
  let n=0;pane.innerHTML=`<div class="ph"><h2>${D.n}</h2><button class="x" type="button" aria-label="Volver al proceso">×</button></div>`+D.g.map(([gn,subs])=>(gn?`<div class="grp">${gn}</div>`:'')+`<div class="chips">${subs.map(x=>{const i=n++;return `<button type="button" data-i="${i}" aria-pressed="${x===S}">${x.n}</button>`}).join('')}</div>`).join('')+
@@ -766,7 +779,44 @@ function select(dk,si){document.body.classList.toggle('det',!!dk);tabs.querySele
  lbs.innerHTML=S.l.concat(S.dims?DIM:[]).map((l,i)=>`<div class="lb${i%2?' hi':''}${i>=S.l.length?' dm':''}"><i></i><span>${l[3]}</span></div>`).join('');MODE.L=S.l.concat(S.dims?DIM:[]).map(l=>new THREE.Vector3(-l[0],l[1],l[2]))}
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.k==='pro'?null:b.dataset.k,0)});
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('x'))return select(null);select(pane.dataset.k,+b.dataset.i)});
-addEventListener('keydown',e=>{if(PANO){if(e.key==='Escape')closePano();else if(NP>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))openPano((PANO.i+(e.key==='ArrowLeft'?NP-1:1))%NP)}else if(e.key==='Escape'&&MODE)select(null)});window.__sel=select;
+addEventListener('keydown',e=>{if(WALK){if(e.key==='Escape'&&!document.pointerLockElement)stopWalk(true);return}if(PANO){if(e.key==='Escape')closePano();else if(NP>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))openPano((PANO.i+(e.key==='ArrowLeft'?NP-1:1))%NP)}else if(e.key==='Escape'&&MODE)select(null)});window.__sel=select;
+
+// ---- recorrido a pie en la etapa de uso (laptop): WASD / flechas para caminar, mouse para mirar ----
+const K={},EYE=1.62,walkB=document.getElementById('walkB'),walkUI=document.getElementById('walkUI'),wRay=new THREE.Raycaster(),_wo=new THREE.Vector3(),_wd=new THREE.Vector3();
+const KEYMAP={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run'};
+function startWalk(){if(PANO)closePano();select(null);
+ WALK={x:-.4,z:6.6,yaw:0,pitch:-.08,bob:0};MODE={t:UT,walk:1};tl=UT;FLY=null;ctl.enabled=false;ctl.autoRotate=false;
+ document.body.classList.add('walk');walkUI.hidden=false;cam.fov=68;cam.updateProjectionMatrix();R.domElement.focus&&R.domElement.focus()}
+function stopWalk(home){if(!WALK)return;const f=new THREE.Vector3(0,0,-1).applyEuler(cam.rotation);ctl.target.copy(cam.position).addScaledVector(f,4);
+ WALK=null;for(const k in K)K[k]=false;if(document.pointerLockElement)document.exitPointerLock();document.body.classList.remove('walk','lock');walkUI.hidden=true;ctl.enabled=true;rsz();
+ if(home)select(null)}
+walkB.addEventListener('click',startWalk);window.__wk=()=>WALK;walkUI.querySelector('.wx').addEventListener('click',()=>stopWalk(true));
+addEventListener('keydown',e=>{if(!WALK)return;const a=KEYMAP[e.code];if(a){K[a]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)K[a]=false});
+addEventListener('blur',()=>{for(const k in K)K[k]=false});
+// mouse: con clic se fija el puntero (la vista sigue al mouse); si el navegador no lo permite, se arrastra
+let wDrag=false;
+R.domElement.addEventListener('mousedown',e=>{if(!WALK)return;wDrag=true;if(!document.pointerLockElement&&R.domElement.requestPointerLock){try{const r=R.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}});
+addEventListener('mouseup',()=>{wDrag=false});
+document.addEventListener('pointerlockchange',()=>document.body.classList.toggle('lock',document.pointerLockElement===R.domElement));
+addEventListener('mousemove',e=>{if(!WALK)return;if(document.pointerLockElement!==R.domElement&&!wDrag)return;if(Math.abs(e.movementX)>180||Math.abs(e.movementY)>180)return;// descarta saltos del puntero al fijarlo
+ 
+ WALK.yaw-=e.movementX*.0024;WALK.pitch=cl(WALK.pitch-e.movementY*.0024,-1.2,1.2)});
+const wVis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+function wBlocked(x,z,dx,dz){wRay.camera=cam;const d=Math.hypot(dx,dz);if(!d)return false;_wd.set(dx/d,0,dz/d);
+ for(const h of [.3,.75,1.3]){_wo.set(x,h,z);wRay.set(_wo,_wd);wRay.far=d+.32;
+  for(const it of wRay.intersectObject(scene,true)){const o=it.object,m=Array.isArray(o.material)?o.material[0]:o.material;
+   if(!o.isMesh||!m||m.colorWrite===false||(m.transparent&&m.opacity<.9)||!wVis(o))continue;return true}}
+ return false}
+function wTry(dx,dz){const nx=WALK.x+dx,nz=WALK.z+dz;
+ if(Math.abs(nx)>17||Math.abs(nz)>15)return;// límite del terreno
+ if(Math.abs(nx)<L2+.12&&Math.abs(nz)<W2+.12)return;// no se entra al agua
+ if(wBlocked(WALK.x,WALK.z,dx,dz))return;// muros, muebles, palapa, tobogán…
+ WALK.x=nx;WALK.z=nz}
+function walkFrame(dt){const W=WALK,f=(K.f?1:0)-(K.b?1:0),r=(K.r?1:0)-(K.l?1:0);
+ if(f||r){const sp=(K.run?3.4:1.6)*dt/Math.hypot(f,r),sy=Math.sin(W.yaw),cy=Math.cos(W.yaw);
+  const dx=(-sy*f+cy*r)*sp,dz=(-cy*f-sy*r)*sp;wTry(dx,0);wTry(0,dz);W.bob+=dt*(K.run?11:7.5)}
+ cam.position.set(W.x,EYE+Math.sin(W.bob)*.025,W.z);cam.rotation.set(W.pitch,W.yaw,0,'YXZ');cam.updateMatrixWorld()}
 const _p=new THREE.Vector3();
 
 // ---- vistas 360°: un punto por fase; al picarlo se fija la obra, se renderiza un cubo panorámico y se navega mirando alrededor ----
@@ -820,7 +870,7 @@ const COARSE=matchMedia('(pointer:coarse)').matches;
 function setGoal(g){PANO.goal=g;pnC.textContent=g?'Ver simulación':'Ver render';const f=new THREE.Vector3();pCam.getWorldDirection(f);pMat.uniforms.fw.value.copy(f);pnH.innerHTML=g?'<i></i>Renderizando…':'<i></i>Volviendo a la simulación…'}
 function loadImg(n){if(imgT)return;const big=!matchMedia('(pointer:coarse)').matches&&R.capabilities.maxTextureSize>=8192;imgT=new THREE.TextureLoader().load(IMGSRC[n+(big?'-6k':'-4k')]||`${n}${big?'-6k':'-4k'}.jpg`,t=>{t.ready=1},undefined,()=>{imgT.ready=1;imgT.bad=1});imgT.encoding=THREE.sRGBEncoding;imgT.generateMipmaps=R.capabilities.isWebGL2;imgT.minFilter=R.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;imgT.anisotropy=R.capabilities.getMaxAnisotropy()}
 if(PV[0].img)setTimeout(()=>loadImg(PV[0].img),5000);
-function openPano(i){const v=PV[i];PANO={i,ready:false,w:0,img:!!v.img,goal:0};document.body.classList.add('pano');document.body.classList.remove('det');pane.hidden=true;lbs.innerHTML='';ghost([]);setCut(false);O.dims.visible=false;
+function openPano(i){if(WALK)stopWalk(false);const v=PV[i];PANO={i,ready:false,w:0,img:!!v.img,goal:0};document.body.classList.add('pano');document.body.classList.remove('det');pane.hidden=true;lbs.innerHTML='';ghost([]);setCut(false);O.dims.visible=false;
  tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==='pro'));pnC.hidden=true;pnV.hidden=true;
  pCtl.enabled=false;ctl.enabled=true;ctl.autoRotate=false;ctl.minDistance=.1;if(!MODE||Math.abs(tl-v.t)>.01)tl=Math.max(0,v.t-2.5);MODE={t:v.t,pano:1};
  fly(v.c,v.o);pUI.hidden=false;pnN.textContent='Vista 360°';pnT.textContent=PN(i);
@@ -935,7 +985,7 @@ window.__ar={arScene,portal,arPM,arSph,R,pMat};
 
 function frame(dt,w,h,rd){
  if(FLY){FLY.k=Math.min(1,FLY.k+rd/1.6);const e=ez(FLY.k);cam.position.lerpVectors(FLY.p0,FLY.p1,e);ctl.target.lerpVectors(FLY.t0,FLY.t1,e);if(FLY.k>=1)FLY=null}
- const wide=w>700,goal=MODE&&!MODE.pano?(wide?Math.min(360,w*.4)/2+8:Math.min(h*.46,pane.offsetHeight||0)/2):0;OFF+=(goal-OFF)*Math.min(1,dt*6);
+ const wide=w>700,goal=MODE&&!MODE.pano&&!MODE.walk?(wide?Math.min(360,w*.4)/2+8:Math.min(h*.46,pane.offsetHeight||0)/2):0;OFF+=(goal-OFF)*Math.min(1,dt*6);
  if(OFF>.5)cam.setViewOffset(w,h,wide?OFF:0,wide?0:OFF,w,h);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
  if(MODE&&MODE.night){sun.intensity*=.12;hemi.intensity=.03;R.toneMappingExposure=.46;O.lampM.emissiveIntensity=5;O.night.children.forEach(c=>{if(c.isPointLight)c.intensity=10;else c.material.opacity=1});
   O.lanterns.forEach(l=>{const u=l.userData;u.lm.emissiveIntensity=3.5;u.pl.intensity=8;u.gw.material.opacity=1});O.fire.intensity=5;dome.material.uniforms.top.value.set(0x8f8c9c);dome.material.uniforms.hor.value.set(0xcdb7a3);scene.fog.color.set(0xcdb7a3)}
@@ -947,7 +997,7 @@ let last0=performance.now();const tick=now=>{const rd=Math.min(.5,(now-last0)/10
  if(MODE){tl=Math.min(MODE.t,tl+rd)}else{tl+=dt;if(tl>TOTAL)tl=0}update(tl);frame(dt,w,h,rd);hsFrame(w,h);anim(s);
  if(PANO&&!FLY&&tl>=MODE.t&&(!PV[PANO.i].img||imgT.ready)&&++PANO.w>4){ctl.update();capture();last0=now;requestAnimationFrame(tick);return}
  acc+=dt;nf++;if(acc>2.5){const av=acc/nf;if(av>.032&&pr>1){pr=Math.max(1,pr-.25);R.setPixelRatio(pr);rsz()}else if(av<.019&&pr<prMax){pr=Math.min(prMax,pr+.25);R.setPixelRatio(pr);rsz()}acc=nf=0}
- last0=now;ctl.update();R.render(scene,cam);requestAnimationFrame(tick)};
+ last0=now;if(WALK)walkFrame(dt);else ctl.update();R.render(scene,cam);requestAnimationFrame(tick)};
 update(0);requestAnimationFrame(tick);requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=document.getElementById('ld');l.classList.add('out');setTimeout(()=>l.remove(),700)}));
 }
 }
