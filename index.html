@@ -91,7 +91,9 @@ button{touch-action:manipulation}
 #pano .vr.on{background:#2b3033;color:#fff}#pano .vr.on b{background:#fff;color:#2b3033}
 #pano .vr[hidden]{display:none}
 @media(max-width:520px){#pano .vr{top:calc(max(14px,env(safe-area-inset-top)) + 62px)}#pano .vr.st{top:calc(max(14px,env(safe-area-inset-top)) + 114px)}}
-body.gyro #pano .bar,body.gyro #pano .cmp,body.gyro #pano .hint,body.gyro #pano .x{display:none}
+body.gyro #pano .bar,body.gyro #pano .hint,body.gyro #pano .x{display:none}
+body.gyro #pano .cmp{bottom:max(18px,env(safe-area-inset-bottom))}
+#arUI .arS{right:auto;left:16px}
 body.stereo #pano .vr{opacity:.55}body.stereo #pano .vr:hover{opacity:1}
 body.stereo #view::before{content:'';position:absolute;z-index:4;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#111;pointer-events:none}
 #qrB{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(43,48,51,.14);background:rgba(255,255,255,.95);color:#22272a;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(40,36,30,.12)}
@@ -124,7 +126,7 @@ body.det #qrB,body.pano #qrB{display:none}
 </head>
 <body>
 <div id="view"><div id="ld" role="status"><i></i><span>Cargando la obra…</span></div><nav id="tabs" role="tablist" aria-label="Disciplinas"><button type="button" data-k="pro" aria-selected="true">Proceso</button><button type="button" data-k="est" aria-selected="false">Estructural</button><button type="button" data-k="arq" aria-selected="false">Arquitectónico</button><button type="button" data-k="ins" aria-selected="false">Instalaciones</button></nav><div id="lbs"></div><div id="hs"></div><button type="button" id="go360" aria-label="Abrir vista 360° del render"><b>360°</b>Ver render</button><div id="pano" hidden><div class="bar solo"><button type="button" class="pv" aria-label="Vista anterior">‹</button><div><small id="pnN">Vista 360°</small><strong id="pnT"></strong></div><button type="button" class="nx" aria-label="Vista siguiente">›</button></div><button type="button" class="x" aria-label="Cerrar vista 360°">×</button><button type="button" class="cmp" id="pnC" hidden>Ver render</button><div class="hint" id="pnH"></div><button type="button" class="vr" id="pnV" hidden><b>VR</b>Modo VR</button><button type="button" class="vr st" id="pnS" hidden>Visor</button></div><button type="button" id="qrB" aria-label="Abrir en el celular con código QR">Ver en celular</button><div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><button type="button" class="dx" aria-label="Cerrar">×</button><h2 id="dlgT"></h2><div id="dlgB"></div></div></div><aside id="pane" hidden></aside><div class="cap"><span id="capT">Excavación</span><div class="ticks" id="ticks"></div></div></div>
-<div id="arUI" hidden><p id="arH">Apunta al piso y mueve el celular despacio…</p><button type="button" id="arX">Salir</button></div>
+<div id="arUI" hidden><p id="arH">Apunta al piso y mueve el celular despacio…</p><button type="button" id="arX">Salir</button><button type="button" id="arS" class="arS">Ver simulación</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -769,7 +771,7 @@ const _p=new THREE.Vector3();
 
 // ---- vistas 360°: un punto por fase; al picarlo se fija la obra, se renderiza un cubo panorámico y se navega mirando alrededor ----
 const PV=[
- {c:[-.6,1.55,3.0],o:[-.6,.25,-6.5],t:UT,img:'uso200'}];
+ {c:[-.4,1.6,6.6],o:[-.4,.2,-6.5],t:UT,img:'uso360h'}];
 const NP=PV.length,PN=()=>'Uso';
 const hsBox=document.getElementById('hs'),pUI=document.getElementById('pano'),pnT=document.getElementById('pnT'),pnN=document.getElementById('pnN'),pnH=document.getElementById('pnH'),pnC=document.getElementById('pnC');
 hsBox.innerHTML=PV.map((v,i)=>`<button type="button" class="hs" data-i="${i}" aria-label="Vista 360° de ${PN(i)}"><b>360°</b><span>360° · ${PN(i)}</span></button>`).join('');
@@ -783,7 +785,7 @@ const HT=R.capabilities.isWebGL2&&R.extensions.has('EXT_color_buffer_float')?THR
 // esfera panorámica: mezcla la simulación (cubo renderizado) con el render fotográfico mediante "buckets" que se resuelven como en un motor de render
 const blank=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;
 const pMat=new THREE.ShaderMaterial({defines:R.capabilities.isWebGL2?{GRAD:1}:{},side:THREE.BackSide,depthWrite:false,depthTest:false,
- uniforms:{hs:{value:3.4906585},vs:{value:1.7453293},cube:{value:null},eq:{value:blank},k:{value:0},yaw:{value:0},has:{value:0},fw:{value:new THREE.Vector3(1,0,0)}},
+ uniforms:{hs:{value:6.2831853},vs:{value:3.1415927},cube:{value:null},eq:{value:blank},k:{value:0},yaw:{value:0},has:{value:0},fw:{value:new THREE.Vector3(1,0,0)}},
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform samplerCube cube;uniform sampler2D eq;uniform float k,yaw,has,hs,vs;uniform vec3 fw;varying vec3 vD;
 float h21(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -810,6 +812,11 @@ void main(){vec3 d=normalize(vD);vec3 a=textureCube(cube,d).rgb;
 pScene.add(new THREE.Mesh(new THREE.SphereGeometry(5,96,48),pMat));
 let PANO=null,cubeRT=null,cubeCam=null,imgT=null;const IMGSRC={};
 const HINT=()=>matchMedia('(pointer:coarse)').matches?'Desliza para mirar · pellizca para acercar':'Arrastra para mirar alrededor · rueda para acercar';
+// vuelve a renderizar las 6 caras del cubemap para que la simulación se vea en movimiento
+function recube(){if(!cubeRT)return;const prev=R.getRenderTarget(),xe=R.xr.enabled,au=R.shadowMap.autoUpdate;R.xr.enabled=false;dome.material.uniforms.lin.value=1;const ch=cubeCam.children;
+ for(let f=0;f<6;f++){cubeRT.texture.generateMipmaps=f===5;R.setRenderTarget(cubeRT,f);R.render(scene,ch[f]);R.shadowMap.autoUpdate=false}
+ R.shadowMap.autoUpdate=au;R.setRenderTarget(prev);R.xr.enabled=xe;dome.material.uniforms.lin.value=0}
+const COARSE=matchMedia('(pointer:coarse)').matches;
 function setGoal(g){PANO.goal=g;pnC.textContent=g?'Ver simulación':'Ver render';const f=new THREE.Vector3();pCam.getWorldDirection(f);pMat.uniforms.fw.value.copy(f);pnH.innerHTML=g?'<i></i>Renderizando…':'<i></i>Volviendo a la simulación…'}
 function loadImg(n){if(imgT)return;const big=!matchMedia('(pointer:coarse)').matches&&R.capabilities.maxTextureSize>=8192;imgT=new THREE.TextureLoader().load(IMGSRC[n+(big?'-6k':'-4k')]||`${n}${big?'-6k':'-4k'}.jpg`,t=>{t.ready=1},undefined,()=>{imgT.ready=1;imgT.bad=1});imgT.encoding=THREE.sRGBEncoding;imgT.generateMipmaps=R.capabilities.isWebGL2;imgT.minFilter=R.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;imgT.anisotropy=R.capabilities.getMaxAnisotropy()}
 if(PV[0].img)setTimeout(()=>loadImg(PV[0].img),5000);
@@ -875,8 +882,12 @@ const portal=new THREE.Group();portal.visible=false;arScene.add(portal);const PW
 const maskM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});
 const mask=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH2),maskM);mask.position.y=PH2/2;mask.renderOrder=1;portal.add(mask);
 const arPM=new THREE.ShaderMaterial({defines:pMat.defines,side:THREE.BackSide,depthTest:false,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.EqualStencilFunc,
- uniforms:{hs:{value:3.4906585},vs:{value:1.7453293},eq:{value:blank},yaw:{value:-Math.PI/2}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform sampler2D eq;uniform float yaw,hs,vs;varying vec3 vD;void main(){vec3 d=normalize(vD);float an=atan(d.z,d.x)-yaw;an=mod(an+3.14159265,6.2831853)-3.14159265;float la=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(an/hs+.5,la/vs+.5);float ou=max(max(-uv.x,uv.x-1.),max(-uv.y,uv.y-1.));uv=clamp(uv,.002,.998);
+ uniforms:{hs:{value:6.2831853},vs:{value:3.1415927},eq:{value:blank},yaw:{value:-Math.PI/2},cube:{value:null},sm:{value:0},ry:{value:0}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D eq;uniform samplerCube cube;uniform float yaw,hs,vs,sm,ry;varying vec3 vD;void main(){vec3 d=normalize(vD);
+ if(sm>.5){vec3 q=vec3(cos(ry)*d.x+sin(ry)*d.z,d.y,-sin(ry)*d.x+cos(ry)*d.z);gl_FragColor=vec4(textureCube(cube,q).rgb,1.);
+ #include <encodings_fragment>
+ return;}
+ float an=atan(d.z,d.x)-yaw;an=mod(an+3.14159265,6.2831853)-3.14159265;float la=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(an/hs+.5,la/vs+.5);float ou=max(max(-uv.x,uv.x-1.),max(-uv.y,uv.y-1.));uv=clamp(uv,.002,.998);
  #ifdef GRAD
  vec2 ua=vec2(fract(uv.x+.5),uv.y),dx=dFdx(uv),dy=dFdy(uv),dx2=dFdx(ua),dy2=dFdy(ua);if(abs(dx2.x)<abs(dx.x))dx.x=dx2.x;if(abs(dy2.x)<abs(dy.x))dy.x=dy2.x;vec3 b=textureGrad(eq,uv,dx,dy).rgb;b=mix(b,la>0.?vec3(.216,.314,.479):vec3(.361,.277,.203),smoothstep(0.,.06,ou));gl_FragColor=vec4(b,1.);
  #else
@@ -890,7 +901,7 @@ const arSph=new THREE.Mesh(new THREE.SphereGeometry(12,64,32),arPM);arSph.render
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(PW+.5,.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}));sh.position.y=.003;portal.add(sh)}
 let xrS=null,hitSrc=null,INSIDE=false;const _c=new THREE.Vector3(),_l=new THREE.Vector3();
 async function startAR(){const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay','local-floor'],domOverlay:{root:arUI}});
- xrS=s;XRON=true;INSIDE=false;portal.visible=false;reticle.visible=false;arUI.hidden=false;arH.textContent='Apunta al piso y mueve el celular despacio…';arPM.uniforms.eq.value=imgT;
+ xrS=s;XRON=true;INSIDE=false;portal.visible=false;reticle.visible=false;arUI.hidden=false;arH.textContent='Apunta al piso y mueve el celular despacio…';arPM.uniforms.eq.value=imgT;arPM.uniforms.cube.value=cubeRT?cubeRT.texture:null;arPM.uniforms.ry.value=PANO&&PANO.az0||0;arSim(false);
  R.xr.enabled=true;R.xr.setReferenceSpaceType('local');await R.xr.setSession(s);
  const vs=await s.requestReferenceSpace('viewer');hitSrc=await s.requestHitTestSource({space:vs});
  s.addEventListener('select',()=>{if(!reticle.visible)return;portal.position.setFromMatrixPosition(reticle.matrix);R.xr.getCamera().getWorldPosition(_c);
@@ -900,8 +911,13 @@ async function startAR(){const s=await navigator.xr.requestSession('immersive-ar
  R.setAnimationLoop((t,fr)=>{if(!fr)return;const rs=R.xr.getReferenceSpace();if(hitSrc){const hs=fr.getHitTestResults(hitSrc);if(hs.length){const pose=hs[0].getPose(rs);reticle.visible=!INSIDE;reticle.matrix.fromArray(pose.transform.matrix);if(!portal.visible)arH.textContent='Toca la pantalla para colocar el portal'}else reticle.visible=false}
   if(portal.visible){R.xr.getCamera().getWorldPosition(_c);_l.copy(_c);portal.worldToLocal(_l);if(!INSIDE&&_l.z<-.05&&Math.abs(_l.x)<PW)INSIDE=true;else if(INSIDE&&_l.z>.05)INSIDE=false;
    if(arPM.stencilWrite===INSIDE){arPM.stencilWrite=!INSIDE;arPM.needsUpdate=true;arH.textContent=INSIDE?'Estás dentro del render · gira para mirar alrededor · sal por el portal':'Camina hacia el portal y crúzalo para entrar al render'}}
+  if(arPM.uniforms.sm.value&&portal.visible&&++arFC%2===0){anim(performance.now()/1000);recube()}
   R.render(arScene,arCam)})}
 document.getElementById('arX').addEventListener('click',()=>{if(xrS)xrS.end()});
+const arSB=document.getElementById('arS');let arFC=0;
+function arSim(on){on=on&&!!cubeRT;arPM.uniforms.sm.value=on?1:0;arSB.textContent=on?'Ver render':'Ver simulación';arSB.hidden=!cubeRT}
+arSB.addEventListener('click',e=>{e.stopPropagation();arSim(!arPM.uniforms.sm.value)});
+arUI.addEventListener('beforexrselect',e=>{if(e.target.closest('button'))e.preventDefault()});
 async function startVR(){hideDlg();
  if(navigator.xr&&window.isSecureContext){try{if(await navigator.xr.isSessionSupported('immersive-ar')){await startAR();return}}catch(e){if(XRON&&xrS)xrS.end()}}
  if(await startGyro())return;blockedMsg()}
@@ -927,7 +943,7 @@ function frame(dt,w,h,rd){
  if(MODE&&MODE.L){cam.updateMatrixWorld();const ch=lbs.children;MODE.L.forEach((v,i)=>{_p.copy(v).project(cam);const el=ch[i];if(!el)return;const X=(_p.x+1)/2*w,Y=(1-_p.y)/2*h,ok=_p.z<1&&X>70&&X<(wide?w-2*OFF-90:w-70)&&Y>60&&Y<(wide?h-8:h-2*OFF-8);el.style.display=ok?'':'none';if(ok)el.style.transform=`translate(${X}px,${Y}px)`})}}
 
 let tl=0,last=performance.now(),acc=0,nf=0;const prMax=Math.min(2,devicePixelRatio);let pr=matchMedia('(pointer:coarse)').matches?Math.min(prMax,1.5):prMax;R.setPixelRatio(pr);
-let last0=performance.now();const tick=now=>{const rd=Math.min(.5,(now-last0)/1000),dt=cl((now-last)/1000,0,.1),s=now/1000;last=now;const w=view.clientWidth,h=view.clientHeight;if(XRON){last0=now;return}if(PANO&&PANO.ready){pCam.aspect=w/h;pCam.updateProjectionMatrix();if(GYRO)gyroFrame();else{if(PANO.img&&pMat.uniforms.has.value){const HS=pMat.uniforms.hs.value,VS=pMat.uniforms.vs.value;pCam.fov=Math.min(pCam.fov,THREE.MathUtils.radToDeg(VS)-4);pCam.updateProjectionMatrix();const vf=THREE.MathUtils.degToRad(pCam.fov),hf=2*Math.atan(Math.tan(vf/2)*pCam.aspect),lh=Math.max(0,HS/2-hf/2-.04),lv=Math.max(0,VS/2-vf/2-.03),a0=PANO.az0||0;if(HS<6.2){pCtl.minAzimuthAngle=a0-lh;pCtl.maxAzimuthAngle=a0+lh}else{pCtl.minAzimuthAngle=-Infinity;pCtl.maxAzimuthAngle=Infinity}pCtl.minPolarAngle=Math.PI/2-lv;pCtl.maxPolarAngle=Math.PI/2+lv}else{pCtl.minAzimuthAngle=-Infinity;pCtl.maxAzimuthAngle=Infinity;pCtl.minPolarAngle=0;pCtl.maxPolarAngle=Math.PI}pCtl.update()}if(PANO.img&&pMat.uniforms.has.value){const U=pMat.uniforms.k;if(PANO.hold>0){PANO.hold-=rd;if(PANO.hold<=0)setGoal(1)}else{const k0=U.value;U.value=cl(U.value+(PANO.goal?1:-1)*rd/2.6,0,1);if(k0!==U.value&&(U.value===0||U.value===1))pnH.textContent=U.value?'Render · '+HINT():'Simulación · '+HINT()}}const tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;renderPano(R.domElement.width/R.getPixelRatio(),R.domElement.height/R.getPixelRatio());R.toneMapping=tm;last0=now;requestAnimationFrame(tick);return}
+let last0=performance.now();const tick=now=>{const rd=Math.min(.5,(now-last0)/1000),dt=cl((now-last)/1000,0,.1),s=now/1000;last=now;const w=view.clientWidth,h=view.clientHeight;if(XRON){last0=now;return}if(PANO&&PANO.ready){pCam.aspect=w/h;pCam.updateProjectionMatrix();if(GYRO)gyroFrame();else{if(PANO.img&&pMat.uniforms.has.value){const HS=pMat.uniforms.hs.value,VS=pMat.uniforms.vs.value;pCam.fov=Math.min(pCam.fov,THREE.MathUtils.radToDeg(VS)-4);pCam.updateProjectionMatrix();const vf=THREE.MathUtils.degToRad(pCam.fov),hf=2*Math.atan(Math.tan(vf/2)*pCam.aspect),lh=Math.max(0,HS/2-hf/2-.04),lv=Math.max(0,VS/2-vf/2-.03),a0=PANO.az0||0;if(HS<6.2){pCtl.minAzimuthAngle=a0-lh;pCtl.maxAzimuthAngle=a0+lh}else{pCtl.minAzimuthAngle=-Infinity;pCtl.maxAzimuthAngle=Infinity}pCtl.minPolarAngle=Math.PI/2-lv;pCtl.maxPolarAngle=Math.PI/2+lv}else{pCtl.minAzimuthAngle=-Infinity;pCtl.maxAzimuthAngle=Infinity;pCtl.minPolarAngle=0;pCtl.maxPolarAngle=Math.PI}pCtl.update()}if(PANO.img&&pMat.uniforms.has.value){const U=pMat.uniforms.k;if(PANO.hold>0){PANO.hold-=rd;if(PANO.hold<=0)setGoal(1)}else{const k0=U.value;U.value=cl(U.value+(PANO.goal?1:-1)*rd/2.6,0,1);if(k0!==U.value&&(U.value===0||U.value===1))pnH.textContent=U.value?'Render · '+HINT():'Simulación · '+HINT()}}{const P=pMat.uniforms;if(!P.has.value||P.k.value<.999||PANO.goal===0){PANO.fc=(PANO.fc||0)+1;if(!COARSE||PANO.fc%2===0){anim(s);recube()}}}const tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;renderPano(R.domElement.width/R.getPixelRatio(),R.domElement.height/R.getPixelRatio());R.toneMapping=tm;last0=now;requestAnimationFrame(tick);return}
  if(MODE){tl=Math.min(MODE.t,tl+rd)}else{tl+=dt;if(tl>TOTAL)tl=0}update(tl);frame(dt,w,h,rd);hsFrame(w,h);anim(s);
  if(PANO&&!FLY&&tl>=MODE.t&&(!PV[PANO.i].img||imgT.ready)&&++PANO.w>4){ctl.update();capture();last0=now;requestAnimationFrame(tick);return}
  acc+=dt;nf++;if(acc>2.5){const av=acc/nf;if(av>.032&&pr>1){pr=Math.max(1,pr-.25);R.setPixelRatio(pr);rsz()}else if(av<.019&&pr<prMax){pr=Math.min(prMax,pr+.25);R.setPixelRatio(pr);rsz()}acc=nf=0}
